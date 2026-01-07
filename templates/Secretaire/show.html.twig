@@ -1,0 +1,117 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de la demande #{{ demande.id }}{% endblock %}
+
+{% block body %}
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="bi bi-file-earmark-text"></i> Demande #{{ demande.id }}
+                        </h4>
+                        <span class="badge
+                        {% if demande.statut.value == 'en_attente' %}bg-warning text-dark
+                        {% elseif demande.statut.value == 'validee' %}bg-success
+                        {% elseif demande.statut.value == 'refusee' %}bg-danger
+                        {% else %}bg-secondary{% endif %} fs-6">
+                        {{ demande.statut.label }}
+                    </span>
+                    </div>
+                    <div class="card-body">
+                        {# Informations Patient #}
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="bi bi-person"></i> Informations Patient
+                                </h5>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Nom complet :</strong> {{ demande.patient.nomComplet }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Login :</strong> {{ demande.patient.login }}</p>
+                            </div>
+                            <div class="col-12">
+                                <p><strong>Adresse :</strong> {{ demande.patient.adresse }}</p>
+                            </div>
+                        </div>
+
+                        {# Informations Demande #}
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="bi bi-calendar-check"></i> Détails de la demande
+                                </h5>
+                            </div>
+                            <div class="col-md-6">
+                                <p>
+                                    <strong>Type :</strong>
+                                    <span class="badge {% if demande.type.value == 'consultation' %}bg-info{% else %}bg-secondary{% endif %}">
+                                    {{ demande.type.label }}
+                                </span>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                {% if demande.specialite %}
+                                    <p><strong>Spécialité :</strong> {{ demande.specialite.label }}</p>
+                                {% elseif demande.prestation %}
+                                    <p><strong>Prestation :</strong> {{ demande.prestation.label }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Date souhaitée :</strong> {{ demande.dateSouhaitee|date('d/m/Y') }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Date de création :</strong> {{ demande.dateCreation|date('d/m/Y à H:i') }}</p>
+                            </div>
+                        </div>
+
+                        {# Commentaire #}
+                        {% if demande.commentaire %}
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="border-bottom pb-2">
+                                        <i class="bi bi-chat-left-text"></i> Commentaire du patient
+                                    </h5>
+                                    <div class="alert alert-light">
+                                        {{ demande.commentaire }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {# Footer avec actions #}
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{{ path('app_secretaire_index') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Retour à la liste
+                            </a>
+
+                            {% if demande.statut.value == 'en_attente' %}
+                                <div class="btn-group">
+                                    <form action="{{ path('app_secretaire_valider', {id: demande.id}) }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="bi bi-check-lg"></i> Valider cette demande
+                                        </button>
+                                    </form>
+                                    <form action="{{ path('app_secretaire_refuser', {id: demande.id}) }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn btn-danger ms-2">
+                                            <i class="bi bi-x-lg"></i> Refuser
+                                        </button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <span class="text-muted">
+                            <i class="bi bi-lock"></i> Cette demande a déjà été traitée
+                        </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

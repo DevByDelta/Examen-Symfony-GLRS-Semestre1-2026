@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des demandes{% endblock %}
+
+{% block body %}
+    <h1>Liste des demandes de rendez-vous</h1>
+
+    <a href="{{ path('app_demande_new') }}" class="btn btn-success mb-3">+ Nouvelle demande</a>
+
+    <table class="table table-striped">
+        <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Patient</th>
+            <th>Type</th>
+            <th>Spécialité / Prestation</th>
+            <th>Date souhaitée</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for demande in demandes %}
+            <tr>
+                <td>{{ demande.id }}</td>
+                <td>{{ demande.patient.nomComplet }}</td>
+                <td>{{ demande.type.label }}</td>
+                <td>
+                    {% if demande.specialite %}
+                        {{ demande.specialite.label }}
+                    {% elseif demande.prestation %}
+                        {{ demande.prestation.label }}
+                    {% endif %}
+                </td>
+                <td>{{ demande.dateSouhaitee|date('d/m/Y') }}</td>
+                <td>
+                <span class="badge
+                    {% if demande.statut.value == 'en_attente' %}bg-warning
+                    {% elseif demande.statut.value == 'validee' %}bg-success
+                    {% elseif demande.statut.value == 'refusee' %}bg-danger
+                    {% else %}bg-secondary{% endif %}">
+                    {{ demande.statut.label }}
+                </span>
+                </td>
+                <td>
+                    <a href="{{ path('app_demande_show', {id: demande.id}) }}" class="btn btn-sm btn-info">Voir</a>
+                    {% if demande.statut.value == 'en_attente' %}
+                        <form action="{{ path('app_demande_valider', {id: demande.id}) }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-success">Valider</button>
+                        </form>
+                        <form action="{{ path('app_demande_refuser', {id: demande.id}) }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-danger">Refuser</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="7" class="text-center">Aucune demande trouvée</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

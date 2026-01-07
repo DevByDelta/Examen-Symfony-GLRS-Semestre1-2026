@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes rendez-vous{% endblock %}
+
+{% block body %}
+    <h1>Rendez-vous de {{ patient.nomComplet }}</h1>
+
+    <a href="{{ path('app_demande_new', {patient: patient.id}) }}" class="btn btn-success mb-3">
+        + Nouvelle demande
+    </a>
+
+    <table class="table table-striped">
+        <thead class="table-dark">
+        <tr>
+            <th>Type</th>
+            <th>Détails</th>
+            <th>Date souhaitée</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for demande in demandes %}
+            <tr>
+                <td>{{ demande.type.label }}</td>
+                <td>
+                    {% if demande.specialite %}
+                        {{ demande.specialite.label }}
+                    {% elseif demande.prestation %}
+                        {{ demande.prestation.label }}
+                    {% endif %}
+                </td>
+                <td>{{ demande.dateSouhaitee|date('d/m/Y') }}</td>
+                <td>
+                <span class="badge
+                    {% if demande.statut.value == 'en_attente' %}bg-warning text-dark
+                    {% elseif demande.statut.value == 'validee' %}bg-success
+                    {% elseif demande.statut.value == 'refusee' %}bg-danger
+                    {% else %}bg-secondary{% endif %}">
+                    {{ demande.statut.label }}
+                </span>
+                </td>
+                <td>
+                    <a href="{{ path('app_demande_show', {id: demande.id}) }}" class="btn btn-sm btn-info">Voir</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5" class="text-center">Aucune demande</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

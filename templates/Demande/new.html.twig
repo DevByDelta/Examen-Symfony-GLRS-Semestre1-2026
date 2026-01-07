@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Faire une demande de rendez-vous{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Faire une demande de rendez-vous</h4>
+                </div>
+                <div class="card-body">
+
+                    {# Afficher le nom du patient #}
+                    <div class="alert alert-info">
+                        <strong>Patient :</strong> {{ patient.nomComplet }}
+                    </div>
+
+                    {{ form_start(form) }}
+
+                    {# Type de demande #}
+                    <div class="mb-3">
+                        {{ form_label(form.type) }}
+                        {{ form_widget(form.type) }}
+                        {{ form_errors(form.type) }}
+                    </div>
+
+                    {# Spécialité - visible uniquement si Consultation #}
+                    <div class="mb-3" id="specialite-wrapper" style="display: none;">
+                        {{ form_label(form.specialite) }}
+                        {{ form_widget(form.specialite) }}
+                        {{ form_errors(form.specialite) }}
+                    </div>
+
+                    {# Type de prestation - visible uniquement si Prestation #}
+                    <div class="mb-3" id="prestation-wrapper" style="display: none;">
+                        {{ form_label(form.prestation) }}
+                        {{ form_widget(form.prestation) }}
+                        {{ form_errors(form.prestation) }}
+                    </div>
+
+                    {# Date #}
+                    <div class="mb-3">
+                        {{ form_label(form.dateSouhaitee) }}
+                        {{ form_widget(form.dateSouhaitee) }}
+                        {{ form_errors(form.dateSouhaitee) }}
+
+                        {# Message jaune sous la date #}
+                        <div class="alert alert-warning mt-2 py-2" style="background-color: #fff3cd; border-color: #ffeeba;">
+                            <small>
+                                <i class="bi bi-info-circle"></i>
+                                La secrétaire programmera une date plus précise.Vous serez informé.
+                            </small>
+                        </div>
+                    </div>
+
+                    {# Commentaire #}
+                    <div class="mb-3">
+                        {{ form_label(form.commentaire) }}
+                        {{ form_widget(form.commentaire) }}
+                        {{ form_errors(form.commentaire) }}
+                    </div>
+
+                    {# Bouton Envoyer #}
+                    <div class="d-grid">
+                        {{ form_widget(form.envoyer) }}
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const typeSelect = document.getElementById('demande_type');
+            const specialiteWrapper = document.getElementById('specialite-wrapper');
+            const prestationWrapper = document.getElementById('prestation-wrapper');
+
+            function toggleFields() {
+                const selectedType = typeSelect.value;
+
+                // Cacher les deux par défaut
+                specialiteWrapper.style.display = 'none';
+                prestationWrapper.style.display = 'none';
+
+                if (selectedType === 'consultation') {
+                    specialiteWrapper.style.display = 'block';
+                } else if (selectedType === 'prestation') {
+                    prestationWrapper.style.display = 'block';
+                }
+            }
+
+            // Écouter les changements
+            typeSelect.addEventListener('change', toggleFields);
+
+            // État initial au chargement de la page
+            toggleFields();
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace Secrétaire - Liste des demandes{% endblock %}
+
+{% block body %}
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-clipboard-check"></i> Liste des demandes</h1>
+        </div>
+
+        {# Filtres par statut #}
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="GET" action="{{ path('app_secretaire_index') }}" class="row g-3 align-items-center">
+                    <div class="col-auto">
+                        <label class="col-form-label"><strong>Filtrer par statut :</strong></label>
+                    </div>
+                    <div class="col-auto">
+                        <select name="statut" class="form-select" onchange="this.form.submit()">
+                            <option value="tous" {% if statut_filter == 'tous' %}selected{% endif %}>Tous les statuts</option>
+                            {% for statut in statuts %}
+                                <option value="{{ statut.value }}" {% if statut_filter == statut.value %}selected{% endif %}>
+                                    {{ statut.label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <span class="badge bg-secondary">{{ demandes|length }} demande(s)</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {# Tableau des demandes #}
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-list-ul"></i> Demandes de rendez-vous</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Patient</th>
+                        <th>Type</th>
+                        <th>Détails</th>
+                        <th>Date souhaitée</th>
+                        <th>Date création</th>
+                        <th>Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for demande in demandes %}
+                        <tr>
+                            <td>{{ demande.id }}</td>
+                            <td>
+                                <strong>{{ demande.patient.nomComplet }}</strong>
+                            </td>
+                            <td>
+                            <span class="badge {% if demande.type. value == 'consultation' %}bg-info{% else %}bg-secondary{% endif %}">
+                                {{ demande.type.label }}
+                            </span>
+                            </td>
+                            <td>
+                                {% if demande.specialite %}
+                                    <i class="bi bi-person-badge"></i> {{ demande.specialite.label }}
+                                {% elseif demande.prestation %}
+                                    <i class="bi bi-activity"></i> {{ demande.prestation.label }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>{{ demande.dateSouhaitee|date('d/m/Y') }}</td>
+                            <td>{{ demande.dateCreation|date('d/m/Y H:i') }}</td>
+                            <td>
+                                {% if demande.statut.value == 'en_attente' %}
+                                    <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-hourglass-split"></i> {{ demande.statut.label }}
+                                </span>
+                                {% elseif demande. statut.value == 'validee' %}
+                                    <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> {{ demande.statut. label }}
+                                </span>
+                                {% elseif demande.statut.value == 'refusee' %}
+                                    <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle"></i> {{ demande.statut.label }}
+                                </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                    <i class="bi bi-slash-circle"></i> {{ demande.statut.label }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    {# Bouton Voir #}
+                                    <a href="{{ path('app_secretaire_show', {id: demande.id}) }}"
+                                       class="btn btn-outline-info" title="Voir les détails">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    {# Actions uniquement si en attente #}
+                                    {% if demande.statut.value == 'en_attente' %}
+                                        {# Bouton Valider #}
+                                        <form action="{{ path('app_secretaire_valider', {id: demande.id}) }}"
+                                              method="POST" style="display: inline;">
+                                            <button type="submit" class="btn btn-outline-success" title="Valider">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+
+                                        {# Bouton Refuser #}
+                                        <form action="{{ path('app_secretaire_refuser', {id:  demande.id}) }}"
+                                              method="POST" style="display: inline;">
+                                            <button type="submit" class="btn btn-outline-danger" title="Refuser">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
+                                <p class="text-muted mb-0">Aucune demande trouvée</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {# Légende des statuts #}
+        <div class="mt-4">
+            <small class="text-muted">
+                <strong>Légende :</strong>
+                <span class="badge bg-warning text-dark ms-2">En attente</span>
+                <span class="badge bg-success ms-2">Validée</span>
+                <span class="badge bg-danger ms-2">Refusée</span>
+                <span class="badge bg-secondary ms-2">Annulée</span>
+            </small>
+        </div>
+    </div>
+{% endblock %}

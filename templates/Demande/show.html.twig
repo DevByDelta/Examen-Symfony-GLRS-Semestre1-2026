@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de la demande{% endblock %}
+
+{% block body %}
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">Détails de la demande #{{ demande.id }}</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th>Patient</th>
+                            <td>{{ demande.patient.nomComplet }}</td>
+                        </tr>
+                        <tr>
+                            <th>Type</th>
+                            <td>{{ demande.type.label }}</td>
+                        </tr>
+                        {% if demande.specialite %}
+                            <tr>
+                                <th>Spécialité</th>
+                                <td>{{ demande.specialite.label }}</td>
+                            </tr>
+                        {% endif %}
+                        {% if demande.prestation %}
+                            <tr>
+                                <th>Prestation</th>
+                                <td>{{ demande.prestation.label }}</td>
+                            </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Date souhaitée</th>
+                            <td>{{ demande.dateSouhaitee|date('d/m/Y') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Date de création</th>
+                            <td>{{ demande.dateCreation|date('d/m/Y H:i') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Statut</th>
+                            <td>
+                            <span class="badge
+                                {% if demande.statut.value == 'en_attente' %}bg-warning
+                                {% elseif demande.statut.value == 'validee' %}bg-success
+                                {% elseif demande.statut.value == 'refusee' %}bg-danger
+                                {% else %}bg-secondary{% endif %}">
+                                {{ demande.statut.label }}
+                            </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Commentaire</th>
+                            <td>{{ demande.commentaire ??  'Aucun' }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ path('app_demande_index') }}" class="btn btn-secondary">← Retour à la liste</a>
+                    {% if demande.statut.value == 'en_attente' %}
+                        <form action="{{ path('app_demande_valider', {id: demande.id}) }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-success">Valider</button>
+                        </form>
+                        <form action="{{ path('app_demande_refuser', {id:  demande.id}) }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-danger">Refuser</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
